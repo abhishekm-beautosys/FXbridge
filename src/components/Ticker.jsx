@@ -22,10 +22,14 @@ export default function Ticker() {
     (async () => {
       let zarRates = {};
       try {
-        const res = await fetch('https://api.frankfurter.app/latest?from=USD&to=ZAR,GBP,EUR,CNY');
-        const data = await res.json();
-        zarRates = data.rates || {};
-      } catch (e) { /* fallback to mock */ }
+        const res = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=ZAR,GBP,EUR,CNY');
+        if (res.ok) {
+          const data = await res.json();
+          zarRates = data.rates || {};
+        }
+      } catch (e) {
+        console.warn('[Ticker] Frankfurter fetch failed, using mock rates:', e?.message || e);
+      }
 
       const built = PAIRS.map(({ f, t, live }) => {
         let rate = null;
